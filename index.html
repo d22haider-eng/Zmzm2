@@ -365,12 +365,9 @@ document.addEventListener('click',function(event){
 
         <!-- لوحة التقرير (يومي، أسبوعي، شهري) -->
         <section id="reportAndHistorySection" class="hidden bg-cardBg border border-cardBorder rounded-[26px] p-5 shadow-xl">
-            <div class="grid grid-cols-4 gap-1.5 bg-pillBg p-1.5 rounded-2xl border border-cardBorder mb-4">
+            <div class="grid grid-cols-3 gap-1.5 bg-pillBg p-1.5 rounded-2xl border border-cardBorder mb-4">
                 <button type="button" data-filter="daily" onclick="setReportFilter('daily')" class="filter-tab py-2 rounded-xl text-xs font-extrabold transition text-center bg-[#10b981] text-[#07110e] shadow">
                     يومي
-                </button>
-                <button type="button" data-filter="weekly" onclick="setReportFilter('weekly')" class="filter-tab py-2 rounded-xl text-xs font-bold transition text-center text-gray-400 hover:text-gray-200">
-                    أسبوعي
                 </button>
                 <button type="button" data-filter="monthly" onclick="setReportFilter('monthly')" class="filter-tab py-2 rounded-xl text-xs font-bold transition text-center text-gray-400 hover:text-gray-200">
                     شهري
