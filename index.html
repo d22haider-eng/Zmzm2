@@ -97,7 +97,7 @@ document.addEventListener('click',function(event){
     <!-- خط القاهرة العربي -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&amp;family=Tajawal:wght@400;500;700;800;900&amp;family=El+Messiri:wght@400;500;600;700&amp;family=Reem+Kufi:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 
     <script>try{var __t=localStorage.getItem('masroofy_theme_v1');if(__t&&__t!=='default')document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 
@@ -206,24 +206,28 @@ document.addEventListener('click',function(event){
             --border:#21302d; --hover:#23332f; --sel:#1c2d29;
             --accent:#10b981; --accent2:#34d399; --onaccent:#07110e; --title:#ecfdf5;
             --rad:16px; --radc:26px;
+                    --font:'Cairo'; --radx:12px; --radl:8px;
         }
         html[data-theme="ocean"] {
             --bg:#07101f; --card:#0f1b33; --card2:#122244; --pill:#0b1529; --input:#15264a;
             --border:#1f3560; --hover:#1b3060; --sel:#16305c;
             --accent:#38bdf8; --accent2:#7dd3fc; --onaccent:#03121f; --title:#e0f2fe;
-            --rad:14px; --radc:24px;
+            --rad:28px; --radc:34px;
+                    --font:'Tajawal'; --radx:20px; --radl:16px;
         }
         html[data-theme="royal"] {
             --bg:#0f0a1c; --card:#1a1232; --card2:#241848; --pill:#130d26; --input:#251a4a;
             --border:#3a2b70; --hover:#31245f; --sel:#2d2160;
             --accent:#a78bfa; --accent2:#c4b5fd; --onaccent:#120a28; --title:#f3e8ff;
             --rad:22px; --radc:32px;
+                    --font:'El Messiri'; --radx:16px; --radl:12px;
         }
         html[data-theme="gold"] {
             --bg:#0c0a06; --card:#18140d; --card2:#211b10; --pill:#120f09; --input:#241d11;
             --border:#4a3a1c; --hover:#33290f; --sel:#2c2310;
             --accent:#f5b942; --accent2:#fcd34d; --onaccent:#1a1205; --title:#fef3c7;
-            --rad:10px; --radc:16px;
+            --rad:4px; --radc:6px;
+                    --font:'Reem Kufi'; --radx:3px; --radl:2px;
         }
         html[data-theme], html[data-theme] body { background: var(--bg) !important; }
         html[data-theme] .bg-cardBg { background-color: var(--card) !important; background-image: linear-gradient(165deg, var(--card) 0%, var(--card2) 100%) !important; }
@@ -257,6 +261,20 @@ document.addEventListener('click',function(event){
             background-color: var(--sel) !important; border-color: var(--accent) !important;
             box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 4px 12px rgba(0,0,0,0.25) !important;
         }
+        html[data-theme] body, html[data-theme] body * { font-family: var(--font), 'Cairo', sans-serif !important; }
+        html[data-theme] .rounded-xl { border-radius: var(--radx) !important; }
+        html[data-theme] .rounded-lg { border-radius: var(--radl) !important; }
+        /* الأزرق: حبوب دائرية وحدود ناعمة */
+        html[data-theme="ocean"] .category-btn { border-width: 1.5px !important; }
+        html[data-theme="ocean"] .bg-\[\#10b981\] { background-image: linear-gradient(90deg, var(--accent), var(--accent2)) !important; }
+        /* البنفسجي: حواف كبيرة، توهج وتدرج */
+        html[data-theme="royal"] .bg-cardBg { box-shadow: 0 10px 34px color-mix(in srgb, var(--accent) 14%, transparent) !important; }
+        html[data-theme="royal"] .category-btn { padding-top: 1.1rem !important; padding-bottom: 1.1rem !important; box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 10%, transparent); }
+        html[data-theme="royal"] .bg-\[\#10b981\] { background-image: linear-gradient(135deg, var(--accent), var(--accent2)) !important; box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent) !important; }
+        /* الذهبي: حواف حادة وإطار ذهبي رفيع */
+        html[data-theme="gold"] .bg-cardBg { border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent) !important; }
+        html[data-theme="gold"] .category-btn { border-color: color-mix(in srgb, var(--accent) 30%, transparent) !important; }
+        html[data-theme="gold"] .bg-\[\#10b981\] { background-image: linear-gradient(180deg, var(--accent2), var(--accent)) !important; }
         html[data-theme] ::-webkit-scrollbar-track { background: var(--bg); }
         html[data-theme] ::-webkit-scrollbar-thumb { background: var(--border); }
     </style>
@@ -2053,12 +2071,12 @@ document.addEventListener('click',function(event){
             ctx.direction = 'rtl';
             ctx.textAlign = 'right';
             ctx.fillStyle = themeVar('title', '#ecfdf5');
-            ctx.font = '800 30px Cairo, sans-serif';
+            ctx.font = `800 30px ${themeVar('font', 'Cairo')}, Cairo, sans-serif`;
             ctx.fillText(`مصروفي — ${periodNames[currentFilter] || 'التقرير'}`, canvas.width - 56, 82);
 
             // تاريخ رقمي بحت بصيغة YYYY/MM/DD بدون أي اسم شهر
             ctx.fillStyle = '#9ca3af';
-            ctx.font = '700 18px Cairo, sans-serif';
+            ctx.font = `700 18px ${themeVar('font', 'Cairo')}, Cairo, sans-serif`;
             ctx.fillText(headerDate, canvas.width - 56, 114);
 
             ctx.fillStyle = themeVar('accent', '#10b981');
@@ -2066,12 +2084,12 @@ document.addEventListener('click',function(event){
             ctx.fill();
 
             ctx.fillStyle = themeVar('onaccent', '#07110e');
-            ctx.font = '900 36px Cairo, sans-serif';
+            ctx.font = `900 36px ${themeVar('font', 'Cairo')}, Cairo, sans-serif`;
             ctx.fillText(`${formatNumber(totalAmount)} د.ع`, canvas.width - 74, 185);
 
             ctx.textAlign = 'left';
             ctx.fillStyle = themeVar('onaccent', '#07110e');
-            ctx.font = '800 20px Cairo, sans-serif';
+            ctx.font = `800 20px ${themeVar('font', 'Cairo')}, Cairo, sans-serif`;
             ctx.fillText(`${filtered.length} عملية`, 74, 182);
 
             let y = 242;
@@ -2079,7 +2097,7 @@ document.addEventListener('click',function(event){
                 ctx.direction = 'rtl';
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#6b7280';
-                ctx.font = '700 20px Cairo, sans-serif';
+                ctx.font = `700 20px ${themeVar('font', 'Cairo')}, Cairo, sans-serif`;
                 ctx.fillText('لا توجد مصاريف مسجلة في هذه الفترة', canvas.width / 2, y + 30);
             } else {
                 sortedGroups.forEach(g => {
@@ -2095,12 +2113,12 @@ document.addEventListener('click',function(event){
                     ctx.fill();
 
                     ctx.fillStyle = g.textColor || '#e5eded';
-                    ctx.font = '700 20px Cairo, sans-serif';
+                    ctx.font = `700 20px ${themeVar('font', 'Cairo')}, Cairo, sans-serif`;
                     ctx.fillText(g.hideCount ? g.title : `${g.title} (${g.count})`, canvas.width - 100, y + 1);
 
                     ctx.textAlign = 'left';
                     ctx.fillStyle = g.textColor || themeVar('accent2', '#34d399');
-                    ctx.font = '800 20px Cairo, sans-serif';
+                    ctx.font = `800 20px ${themeVar('font', 'Cairo')}, Cairo, sans-serif`;
                     ctx.fillText(g.rightText !== undefined ? g.rightText : `${formatNumber(g.total)}`, 74, y + 1);
 
                     y += rowHeight;
@@ -2653,10 +2671,10 @@ document.addEventListener('click',function(event){
          * ========================================================================= */
         const THEME_KEY = 'masroofy_theme_v1';
         const THEMES = [
-            { id: 'default', name: 'الزمردي',   bg: '#0b1110', accent: '#10b981' },
-            { id: 'ocean',   name: 'الأزرق',    bg: '#07101f', accent: '#38bdf8' },
-            { id: 'royal',   name: 'البنفسجي',  bg: '#0f0a1c', accent: '#a78bfa' },
-            { id: 'gold',    name: 'الذهبي',    bg: '#0c0a06', accent: '#f5b942' }
+            { id: 'default', name: 'الزمردي',   bg: '#0b1110', accent: '#10b981', font: 'Cairo', rad: '12px' },
+            { id: 'ocean',   name: 'الأزرق',    bg: '#07101f', accent: '#38bdf8', font: 'Tajawal', rad: '22px' },
+            { id: 'royal',   name: 'البنفسجي',  bg: '#0f0a1c', accent: '#a78bfa', font: 'El Messiri', rad: '16px' },
+            { id: 'gold',    name: 'الذهبي',    bg: '#0c0a06', accent: '#f5b942', font: 'Reem Kufi', rad: '3px' }
         ];
         function getThemeId() {
             try { return localStorage.getItem(THEME_KEY) || 'default'; } catch (e) { return 'default'; }
@@ -2672,9 +2690,9 @@ document.addEventListener('click',function(event){
             if (!box) return;
             const cur = getThemeId();
             box.innerHTML = THEMES.map(t => `
-                <button type="button" onclick="setTheme('${t.id}')" style="padding:8px 2px;border-radius:12px;background:${t.bg};border:2px solid ${t.id === cur ? t.accent : 'rgba(255,255,255,0.12)'};display:flex;flex-direction:column;align-items:center;gap:5px;">
-                    <span style="width:22px;height:22px;border-radius:50%;background:${t.accent};display:block;"></span>
-                    <span style="font-size:10px;font-weight:800;color:#e5e7eb;">${t.name}</span>
+                <button type="button" onclick="setTheme('${t.id}')" style="padding:8px 2px;border-radius:${t.rad};background:${t.bg};border:2px solid ${t.id === cur ? t.accent : 'rgba(255,255,255,0.12)'};display:flex;flex-direction:column;align-items:center;gap:5px;">
+                    <span style="width:22px;height:22px;border-radius:${t.rad === '3px' ? '3px' : '50%'};background:${t.accent};display:block;"></span>
+                    <span style="font-family:'${t.font}',Cairo,sans-serif !important;font-size:11px;font-weight:700;color:#e5e7eb;">${t.name}</span>
                 </button>`).join('');
         }
         function setTheme(id) {
