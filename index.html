@@ -365,7 +365,7 @@ document.addEventListener('click',function(event){
 
         <!-- لوحة التقرير (يومي، أسبوعي، شهري) -->
         <section id="reportAndHistorySection" class="hidden bg-cardBg border border-cardBorder rounded-[26px] p-5 shadow-xl">
-            <div class="grid grid-cols-3 gap-1.5 bg-pillBg p-1.5 rounded-2xl border border-cardBorder mb-4">
+            <div class="grid grid-cols-4 gap-1.5 bg-pillBg p-1.5 rounded-2xl border border-cardBorder mb-4">
                 <button type="button" data-filter="daily" onclick="setReportFilter('daily')" class="filter-tab py-2 rounded-xl text-xs font-extrabold transition text-center bg-[#10b981] text-[#07110e] shadow">
                     يومي
                 </button>
@@ -374,6 +374,9 @@ document.addEventListener('click',function(event){
                 </button>
                 <button type="button" data-filter="monthly" onclick="setReportFilter('monthly')" class="filter-tab py-2 rounded-xl text-xs font-bold transition text-center text-gray-400 hover:text-gray-200">
                     شهري
+                </button>
+                <button type="button" id="shareTabBtn" onclick="openPeriodShare()" class="py-2 rounded-xl text-xs font-extrabold transition text-center text-emerald-300 hover:text-emerald-200">
+                    مشاركة
                 </button>
             </div>
 
@@ -397,15 +400,6 @@ document.addEventListener('click',function(event){
                 <input type="text" id="searchInput" autocomplete="off" placeholder="🔍 ابحث (مثلاً: صمون)" oninput="runExpenseSearch()" style="width:100%;padding:12px 16px;border-radius:16px;background:#1a2724;border:1px solid #21302d;color:#fff;font-size:14px;font-weight:700;outline:none;">
                 <div id="searchResults" style="display:none;margin-top:10px;"></div>
             </div>
-
-            <!-- زر مشاركة واحد يفتح القائمة المستقلة ذات الخيارات الثلاثة: صورة / نص / حفظ -->
-            <div class="mb-5">
-                <button type="button" onclick="openShareMenuModal()" class="w-full py-3 px-4 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-[#07110e] text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md transition">
-                    <span>📤</span>
-                    <span>مشاركة</span>
-                </button>
-            </div>
-
             <div id="dailyBreakdownWrap" class="mb-5 hidden">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-xs font-semibold text-gray-400">مصاريف كل يوم (اضغط على اليوم للتفاصيل)</h3>
@@ -491,14 +485,10 @@ document.addEventListener('click',function(event){
                 اختر خياراً واحداً بشكل مستقل: «صورة» يشارك الصورة فقط بدون نص، و«نص» يشارك النص فقط بدون صورة، و«حفظ» يحفظ صورة التقرير PNG.
             </p>
 
-            <div class="grid grid-cols-3 gap-2.5 mb-3">
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
                 <button type="button" onclick="handleShareImageOnly()" class="py-3.5 px-2 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-[#07110e] font-extrabold text-xs transition flex flex-col items-center justify-center gap-1.5 shadow-md">
                     <span class="text-lg">🖼️</span>
                     <span>صورة</span>
-                </button>
-                <button type="button" onclick="handleShareTextOnly()" class="py-3.5 px-2 rounded-2xl bg-inputBg hover:bg-[#23332f] border border-cardBorder text-emerald-300 font-extrabold text-xs transition flex flex-col items-center justify-center gap-1.5">
-                    <span class="text-lg">📝</span>
-                    <span>نص</span>
                 </button>
                 <button type="button" onclick="handleSaveReportImage()" class="py-3.5 px-2 rounded-2xl bg-inputBg hover:bg-[#23332f] border border-cardBorder text-gray-100 font-extrabold text-xs transition flex flex-col items-center justify-center gap-1.5">
                     <span class="text-lg">💾</span>
@@ -1814,6 +1804,15 @@ document.addEventListener('click',function(event){
         function getShareFileTag() {
             if (shareContext) return 'day-' + shareContext.replace(/\//g, '-');
             return currentFilter + '-' + formatNumericDateYMD(new Date()).replace(/\//g, '-');
+        }
+
+        function openPeriodShare() {
+            const items = getFilteredExpenses(currentFilter);
+            if (!items || !items.length) {
+                showToast('ماكو مصاريف للمشاركة', 'error');
+                return;
+            }
+            openShareMenuModal();
         }
 
         function openShareMenuModal(dayKey) {
