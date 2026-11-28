@@ -392,6 +392,12 @@ document.addEventListener('click',function(event){
 
             <div id="monthCompareLine" class="hidden mb-3 px-4 py-2.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-bold text-center"></div>
 
+            <!-- بحث بالملاحظة -->
+            <div class="mb-4">
+                <input type="text" id="searchInput" autocomplete="off" placeholder="🔍 ابحث (مثلاً: صمون)" oninput="runExpenseSearch()" style="width:100%;padding:12px 16px;border-radius:16px;background:#1a2724;border:1px solid #21302d;color:#fff;font-size:14px;font-weight:700;outline:none;">
+                <div id="searchResults" style="display:none;margin-top:10px;"></div>
+            </div>
+
             <!-- زر مشاركة واحد يفتح القائمة المستقلة ذات الخيارات الثلاثة: صورة / نص / حفظ -->
             <div class="mb-5">
                 <button type="button" onclick="openShareMenuModal()" class="w-full py-3 px-4 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-[#07110e] text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md transition">
@@ -1094,6 +1100,44 @@ document.addEventListener('click',function(event){
             }
         }
 
+        function runExpenseSearch() {
+            const input = document.getElementById('searchInput');
+            const box = document.getElementById('searchResults');
+            if (!input || !box) return;
+            const q = input.value.trim().toLowerCase();
+            if (!q) {
+                box.style.display = 'none';
+                box.innerHTML = '';
+                return;
+            }
+            const matches = expenses.filter(item => {
+                const hay = [item.customTitle, item.note, item.categoryName].map(v => String(v || '').toLowerCase()).join(' ');
+                return hay.includes(q);
+            }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            box.style.display = 'block';
+            if (!matches.length) {
+                box.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;font-weight:700;color:#9ca3af;">ما لقيت شي</div>';
+                return;
+            }
+            const total = matches.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const rows = matches.map(item => {
+                const title = item.customTitle || item.categoryName || '';
+                const note = item.note ? ' — ' + item.note : '';
+                return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid #21302d;">
+                    <div style="min-width:0;">
+                        <div style="font-size:12px;font-weight:700;color:#e5e7eb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(title + note)}</div>
+                        <div style="font-size:10px;font-weight:700;color:#6b7280;">${escapeHtml(formatNumericDateYMD(new Date(item.timestamp)))}</div>
+                    </div>
+                    <div style="font-size:12px;font-weight:800;color:#34d399;white-space:nowrap;">${formatNumber(item.amount)}</div>
+                </div>`;
+            }).join('');
+            box.innerHTML = `<div style="background:#141e1c;border:1px solid #21302d;border-radius:16px;overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;padding:10px 12px;background:#182623;font-size:12px;font-weight:800;color:#34d399;">
+                    <span>${matches.length} مرة</span>
+                    <span>المجموع: ${formatNumber(total)} د.ع</span>
+                </div>${rows}</div>`;
+        }
+
         function getMonthTotal(monthOffset) {
             const now = new Date();
             const start = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1, 0, 0, 0, 0).getTime();
@@ -1108,12 +1152,18 @@ document.addEventListener('click',function(event){
             if (!el) return;
             const limit = loadMonthlyLimit();
             if (!limit) {
+                el.style.cssText = '';
                 el.className = 'w-full mb-3.5 px-4 py-1.5 rounded-2xl text-[11px] font-semibold text-center transition text-amber-300/70 hover:text-amber-300';
                 el.textContent = '＋ تحديد حد شهري';
                 return;
             }
             const remaining = limit - getMonthTotal(0);
-            if (remaining >= 0) {
+            el.style.cssText = '';
+            if (remaining >= 0 && remaining <= limit * 0.2) {
+                el.className = 'w-full mb-3.5 px-4 py-2 rounded-2xl text-xs font-bold text-center transition';
+                el.style.cssText = 'background:rgba(249,115,22,0.14);border:1px solid rgba(249,115,22,0.55);color:#fdba74;';
+                el.textContent = `⚠️ المتبقي من الشهر: ${formatNumber(remaining)} د.ع`;
+            } else if (remaining >= 0) {
                 el.className = 'w-full mb-3.5 px-4 py-2 rounded-2xl text-xs font-bold text-center transition bg-amber-500/10 border border-amber-500/30 text-amber-300';
                 el.textContent = `المتبقي من الشهر: ${formatNumber(remaining)} د.ع`;
             } else {
