@@ -1409,7 +1409,12 @@ document.addEventListener('click',function(event){
                 return;
             }
             const total = matches.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-            const rows = matches.map(item => {
+            const nowD = new Date();
+            const monthKeyOf = (ts) => { const d = new Date(ts); return d.getFullYear() * 100 + d.getMonth(); };
+            const shownKey = viewPrevMonth && currentFilter === 'monthly'
+                ? monthKeyOf(new Date(nowD.getFullYear(), nowD.getMonth() - 1, 1).getTime())
+                : monthKeyOf(nowD.getTime());
+            const detailRow = (item) => {
                 const title = item.customTitle || item.categoryName || '';
                 const note = item.note ? ' — ' + item.note : '';
                 return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--border,#21302d);">
@@ -1418,6 +1423,26 @@ document.addEventListener('click',function(event){
                         <div style="font-size:10px;font-weight:700;color:#6b7280;">${escapeHtml(formatNumericDateYMD(new Date(item.timestamp)))}</div>
                     </div>
                     <div style="font-size:12px;font-weight:800;color:var(--accent2,#34d399);white-space:nowrap;">${formatNumber(item.amount)}</div>
+                </div>`;
+            };
+            const monthMap = new Map();
+            matches.forEach(item => {
+                const k = monthKeyOf(item.timestamp);
+                if (!monthMap.has(k)) monthMap.set(k, []);
+                monthMap.get(k).push(item);
+            });
+            const rows = Array.from(monthMap.keys()).sort((x, y) => y - x).map(k => {
+                const list = monthMap.get(k);
+                if (k === shownKey) return list.map(detailRow).join('');
+                const sum = list.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+                const y = Math.floor(k / 100);
+                const m = String((k % 100) + 1).padStart(2, '0');
+                return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-top:1px solid var(--border,#21302d);">
+                    <div>
+                        <div style="font-size:12px;font-weight:800;color:#e5e7eb;">${y}/${m}</div>
+                        <div style="font-size:10px;font-weight:700;color:#6b7280;">${list.length} مرة</div>
+                    </div>
+                    <div style="font-size:13px;font-weight:800;color:var(--accent2,#34d399);white-space:nowrap;">${formatNumber(sum)} د.ع</div>
                 </div>`;
             }).join('');
             box.innerHTML = `<div style="background:var(--card,#141e1c);border:1px solid var(--border,#21302d);border-radius:16px;overflow:hidden;">
