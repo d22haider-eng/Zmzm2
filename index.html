@@ -1915,7 +1915,7 @@ document.addEventListener('click',function(event){
                                     <button type="button" onclick="toggleGroup('${item.id}')" class="flex items-center gap-2 min-w-0 text-right" style="flex:1;">
                                         <span style="font-size:14px;">📦</span>
                                         <div class="min-w-0">
-                                            <div class="text-xs font-bold text-gray-200 truncate">${escapeHtml(title)} <span class="text-[10px] font-normal text-gray-500">(${item.items.length}) ${open ? '▴' : '▾'}</span></div>
+                                            <div class="text-xs font-bold text-gray-200 truncate">${escapeHtml(title)} <span class="text-[10px] font-normal text-gray-500">(${item.items.length})</span> <span style="display:inline-block;font-size:16px;font-weight:900;color:var(--accent, #10b981);background:rgba(128,128,128,0.18);border-radius:8px;padding:0 7px;line-height:20px;">${open ? '▴' : '▾'}</span></div>
                                             <div class="text-xs font-black text-emerald-400">${formatNumber(item.amount)} <span class="text-[10px] font-normal text-gray-400">د.ع</span></div>
                                         </div>
                                     </button>
