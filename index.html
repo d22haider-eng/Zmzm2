@@ -1762,6 +1762,14 @@ document.addEventListener('click',function(event){
                     tab.className = 'filter-tab py-2 rounded-xl text-xs font-bold transition text-center text-gray-400 hover:text-gray-200';
                 }
             });
+            const searchBox = document.getElementById('searchInput');
+            if (searchBox && searchBox.parentElement) {
+                searchBox.parentElement.style.display = filterType === 'monthly' ? 'block' : 'none';
+                if (filterType !== 'monthly') {
+                    searchBox.value = '';
+                    runExpenseSearch();
+                }
+            }
             const pastSec = document.getElementById('pastDaySection');
             if (pastSec) pastSec.style.display = filterType === 'monthly' ? 'block' : 'none';
             if (filterType !== 'monthly') {
