@@ -454,6 +454,7 @@ document.addEventListener('click',function(event){
             </button>
             <div id="debtsPanel" style="display:none;margin-top:10px;padding:14px;border-radius:22px;background:var(--card);border:1px solid color-mix(in srgb, var(--debt) 40%, transparent);">
                 <div id="debtsList"></div>
+                <button type="button" id="debtPayAllBtn" onclick="openDebtPayAll()" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:16px;background:color-mix(in srgb, var(--debt) 15%, transparent);color:var(--debt);border:1px solid color-mix(in srgb, var(--debt) 50%, transparent);font-weight:800;font-size:14px;">تسديد الكل</button>
                 <button type="button" onclick="openDebtAdd()" style="width:100%;margin-top:10px;padding:12px;border-radius:16px;background:var(--debt);color:#1a0a0a;font-weight:800;font-size:14px;border:0;">+ إضافة دين</button>
             </div>
         </div>
@@ -726,6 +727,19 @@ document.addEventListener('click',function(event){
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                 <button type="button" onclick="confirmDebtPay()" style="padding:12px;border-radius:16px;background:var(--debt);color:#1a0a0a;font-weight:800;font-size:14px;border:0;">تسديد</button>
                 <button type="button" onclick="closeDebtPay()" style="padding:12px;border-radius:16px;background:var(--input,#1a2724);color:#e5e7eb;font-weight:700;font-size:14px;border:1px solid var(--border,#21302d);">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- تسديد كل الديون -->
+    <div id="debtPayAllModal" style="display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:16px;">
+        <div style="background:var(--card,#141e1c);border:1px solid color-mix(in srgb, var(--debt) 50%, transparent);border-radius:26px;max-width:340px;width:100%;padding:20px;text-align:center;">
+            <div style="font-size:16px;font-weight:800;color:var(--debt);margin-bottom:8px;">تسديد كل الديون</div>
+            <div id="debtPayAllInfo" style="font-size:13px;font-weight:700;color:#e5e7eb;line-height:1.8;margin-bottom:6px;"></div>
+            <div style="font-size:11px;font-weight:700;color:#9ca3af;margin-bottom:14px;">كل دين ينزل بمصاريف اليوم كسطر مستقل</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" onclick="confirmDebtPayAll()" style="padding:12px;border-radius:16px;background:var(--debt);color:#1a0a0a;font-weight:800;font-size:14px;border:0;">تسديد الكل</button>
+                <button type="button" onclick="closeDebtPayAll()" style="padding:12px;border-radius:16px;background:var(--input,#1a2724);color:#e5e7eb;font-weight:700;font-size:14px;border:1px solid var(--border,#21302d);">إلغاء</button>
             </div>
         </div>
     </div>
@@ -2750,6 +2764,8 @@ document.addEventListener('click',function(event){
             const arrow = document.getElementById('debtsArrow');
             if (panel) panel.style.display = debtsOpen ? 'block' : 'none';
             if (arrow) arrow.style.transform = debtsOpen ? 'rotate(180deg)' : '';
+            const payAllBtn = document.getElementById('debtPayAllBtn');
+            if (payAllBtn) payAllBtn.style.display = list.length > 1 ? 'block' : 'none';
             const box = document.getElementById('debtsList');
             if (!box) return;
             if (!list.length) {
@@ -2768,6 +2784,45 @@ document.addEventListener('click',function(event){
                         <button type="button" onclick="openDebtPay('${d.id}')" style="padding:7px 12px;border-radius:12px;background:color-mix(in srgb, var(--debt) 15%, transparent);color:var(--debt);border:1px solid color-mix(in srgb, var(--debt) 45%, transparent);font-weight:800;font-size:12px;">تسديد</button>
                     </div>
                 </div>`).join('');
+        }
+
+        function openDebtPayAll() {
+            const list = loadDebts();
+            if (list.length < 2) return;
+            const total = list.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+            document.getElementById('debtPayAllInfo').textContent = list.length + ' ديون، المجموع ' + formatNumber(total) + ' د.ع';
+            document.getElementById('debtPayAllModal').style.display = 'flex';
+        }
+        function closeDebtPayAll() {
+            document.getElementById('debtPayAllModal').style.display = 'none';
+        }
+        function confirmDebtPayAll() {
+            const list = loadDebts();
+            if (!list.length) { closeDebtPayAll(); return; }
+            const now = Date.now();
+            let total = 0;
+            list.forEach((d, i) => {
+                const amount = Number(d.amount) || 0;
+                if (amount <= 0) return;
+                total += amount;
+                const title = 'سداد: ' + (d.note || 'دين');
+                expenses.unshift({
+                    id: 'exp_' + now + '_' + i + '_' + Math.random().toString(36).slice(2, 7),
+                    amount: amount,
+                    categoryId: 'custom',
+                    categoryName: title,
+                    customTitle: title,
+                    note: '',
+                    timestamp: now + i
+                });
+            });
+            saveExpensesToStorage();
+            saveDebts([]);
+            closeDebtPayAll();
+            renderDebts();
+            updateTodayTotalBanner();
+            renderReport();
+            showToast('تم تسديد الكل: ' + formatNumber(total) + ' د.ع وانضافت لمصاريف اليوم');
         }
 
         function openDebtAdd() {
