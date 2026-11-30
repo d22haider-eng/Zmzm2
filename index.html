@@ -498,7 +498,7 @@ document.addEventListener('click',function(event){
                         <span style="color:#6b7280;font-weight:800;">/</span>
                         <input type="text" id="pastDayM" inputmode="numeric" maxlength="2" placeholder="11" oninput="pastDayAdvance(this,'pastDayY',2)" style="width:62px;padding:10px 4px;border-radius:12px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:16px;font-weight:800;outline:none;text-align:center;">
                         <span style="color:#6b7280;font-weight:800;">/</span>
-                        <input type="text" id="pastDayY" inputmode="numeric" maxlength="4" placeholder="2026" style="width:84px;padding:10px 4px;border-radius:12px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:16px;font-weight:800;outline:none;text-align:center;">
+                        <input type="text" id="pastDayY" inputmode="numeric" maxlength="4" placeholder="2026" oninput="this.value = toEnglishDigits(this.value).replace(/[^0-9]/g, '')" style="width:84px;padding:10px 4px;border-radius:12px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:16px;font-weight:800;outline:none;text-align:center;">
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                         <button type="button" onclick="confirmPastDay()" style="padding:11px;border-radius:14px;background:var(--accent,#10b981);color:var(--onaccent,#07110e);font-weight:800;font-size:13px;border:0;">متابعة</button>
@@ -1264,8 +1264,13 @@ document.addEventListener('click',function(event){
             }
         }
 
+        function toEnglishDigits(str) {
+            const map = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+                          '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9' };
+            return String(str || '').replace(/[٠-٩۰-۹]/g, ch => map[ch] || ch);
+        }
         function pastDayAdvance(el, nextId, len) {
-            el.value = el.value.replace(/[^0-9]/g, '');
+            el.value = toEnglishDigits(el.value).replace(/[^0-9]/g, '');
             if (el.value.length >= len) {
                 const n = document.getElementById(nextId);
                 if (n) n.focus();
@@ -1288,9 +1293,9 @@ document.addEventListener('click',function(event){
             try { d.focus({ preventScroll: true }); d.select(); } catch (e) {}
         }
         function confirmPastDay() {
-            const d = parseInt(document.getElementById('pastDayD').value, 10);
-            const m = parseInt(document.getElementById('pastDayM').value, 10);
-            const y = parseInt(document.getElementById('pastDayY').value, 10);
+            const d = parseInt(toEnglishDigits(document.getElementById('pastDayD').value), 10);
+            const m = parseInt(toEnglishDigits(document.getElementById('pastDayM').value), 10);
+            const y = parseInt(toEnglishDigits(document.getElementById('pastDayY').value), 10);
             const dt = new Date(y, (m || 0) - 1, d || 0);
             const valid = y >= 2000 && m >= 1 && m <= 12 && d >= 1 &&
                 dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
