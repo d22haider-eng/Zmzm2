@@ -205,28 +205,28 @@ document.addEventListener('click',function(event){
             --bg:#0b1110; --card:#141e1c; --card2:#141e1c; --pill:#101816; --input:#1a2724;
             --border:#21302d; --hover:#23332f; --sel:#1c2d29;
             --accent:#10b981; --accent2:#34d399; --onaccent:#07110e; --title:#ecfdf5;
-            --rad:16px; --radc:26px;
+            --rad:16px; --radc:26px; --debt:#fb7185;
                     --font:'Cairo'; --radx:12px; --radl:8px;
         }
         html[data-theme="ocean"] {
             --bg:#07101f; --card:#0f1b33; --card2:#122244; --pill:#0b1529; --input:#15264a;
             --border:#1f3560; --hover:#1b3060; --sel:#16305c;
             --accent:#38bdf8; --accent2:#7dd3fc; --onaccent:#03121f; --title:#e0f2fe;
-            --rad:28px; --radc:34px;
+            --rad:28px; --radc:34px; --debt:#fb923c;
                     --font:'Tajawal'; --radx:20px; --radl:16px;
         }
         html[data-theme="royal"] {
             --bg:#0f0a1c; --card:#1a1232; --card2:#241848; --pill:#130d26; --input:#251a4a;
             --border:#3a2b70; --hover:#31245f; --sel:#2d2160;
             --accent:#a78bfa; --accent2:#c4b5fd; --onaccent:#120a28; --title:#f3e8ff;
-            --rad:22px; --radc:32px;
+            --rad:22px; --radc:32px; --debt:#2dd4bf;
                     --font:'El Messiri'; --radx:16px; --radl:12px;
         }
         html[data-theme="gold"] {
             --bg:#0c0a06; --card:#18140d; --card2:#211b10; --pill:#120f09; --input:#241d11;
             --border:#4a3a1c; --hover:#33290f; --sel:#2c2310;
             --accent:#f5b942; --accent2:#fcd34d; --onaccent:#1a1205; --title:#fef3c7;
-            --rad:4px; --radc:6px;
+            --rad:4px; --radc:6px; --debt:#f87171;
                     --font:'Almarai'; --radx:3px; --radl:2px;
         }
         html[data-theme], html[data-theme] body { background: var(--bg) !important; }
@@ -441,6 +441,21 @@ document.addEventListener('click',function(event){
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
                 </svg>
             </button>
+        </div>
+
+        <!-- الديون -->
+        <div class="mb-4" id="debtsSection">
+            <button type="button" id="debtsBar" onclick="toggleDebts()" style="width:100%;padding:14px 18px;border-radius:22px;background:color-mix(in srgb, var(--debt) 10%, var(--card));border:1px solid color-mix(in srgb, var(--debt) 50%, transparent);color:var(--debt);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:space-between;">
+                <span style="display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">📒</span><span>الديون</span></span>
+                <span style="display:flex;align-items:center;gap:8px;">
+                    <span id="debtsTotalLabel">المطلوب: 0</span>
+                    <svg id="debtsArrow" style="width:18px;height:18px;transition:transform .3s;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+                </span>
+            </button>
+            <div id="debtsPanel" style="display:none;margin-top:10px;padding:14px;border-radius:22px;background:var(--card);border:1px solid color-mix(in srgb, var(--debt) 40%, transparent);">
+                <div id="debtsList"></div>
+                <button type="button" onclick="openDebtAdd()" style="width:100%;margin-top:10px;padding:12px;border-radius:16px;background:var(--debt);color:#1a0a0a;font-weight:800;font-size:14px;border:0;">+ إضافة دين</button>
+            </div>
         </div>
 
         <!-- لوحة التقرير (يومي، أسبوعي، شهري) -->
@@ -684,6 +699,33 @@ document.addEventListener('click',function(event){
                         نسخ كود index.html
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إضافة دين -->
+    <div id="debtAddModal" style="display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:16px;">
+        <div style="background:var(--card,#141e1c);border:1px solid color-mix(in srgb, var(--debt) 50%, transparent);border-radius:26px;max-width:340px;width:100%;padding:20px;">
+            <div style="font-size:16px;font-weight:800;color:var(--debt);text-align:center;margin-bottom:12px;">📒 إضافة دين</div>
+            <input type="text" id="debtAmountInput" inputmode="numeric" dir="ltr" placeholder="المبلغ مثلاً 5,000" oninput="this.value = formatAmountInputDisplay(this.value)" style="width:100%;padding:12px 14px;border-radius:16px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:16px;font-weight:800;outline:none;margin-bottom:10px;">
+            <input type="text" id="debtNoteInput" autocomplete="off" placeholder="شنو أخذت؟ مثلاً صمون من أبو علي" style="width:100%;padding:12px 14px;border-radius:16px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:14px;font-weight:700;outline:none;margin-bottom:14px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" onclick="saveDebt()" style="padding:12px;border-radius:16px;background:var(--debt);color:#1a0a0a;font-weight:800;font-size:14px;border:0;">حفظ</button>
+                <button type="button" onclick="closeDebtAdd()" style="padding:12px;border-radius:16px;background:var(--input,#1a2724);color:#e5e7eb;font-weight:700;font-size:14px;border:1px solid var(--border,#21302d);">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- تسديد دين -->
+    <div id="debtPayModal" style="display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:16px;">
+        <div style="background:var(--card,#141e1c);border:1px solid color-mix(in srgb, var(--debt) 50%, transparent);border-radius:26px;max-width:340px;width:100%;padding:20px;">
+            <div style="font-size:16px;font-weight:800;color:var(--debt);text-align:center;margin-bottom:4px;">تسديد دين</div>
+            <div id="debtPayInfo" style="font-size:12px;font-weight:700;color:#d1d5db;text-align:center;margin-bottom:12px;"></div>
+            <input type="text" id="debtPayInput" inputmode="numeric" dir="ltr" oninput="this.value = formatAmountInputDisplay(this.value)" style="width:100%;padding:12px 14px;border-radius:16px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:18px;font-weight:800;outline:none;margin-bottom:6px;text-align:center;">
+            <div style="font-size:11px;font-weight:700;color:#9ca3af;text-align:center;margin-bottom:14px;">غيّر الرقم إذا تريد تسدد جزء فقط</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" onclick="confirmDebtPay()" style="padding:12px;border-radius:16px;background:var(--debt);color:#1a0a0a;font-weight:800;font-size:14px;border:0;">تسديد</button>
+                <button type="button" onclick="closeDebtPay()" style="padding:12px;border-radius:16px;background:var(--input,#1a2724);color:#e5e7eb;font-weight:700;font-size:14px;border:1px solid var(--border,#21302d);">إلغاء</button>
             </div>
         </div>
     </div>
@@ -2458,6 +2500,12 @@ document.addEventListener('click',function(event){
                         added += 1;
                     });
                     try {
+                        if (parsed && Array.isArray(parsed.debts) && parsed.debts.length && !loadDebts().length) {
+                            saveDebts(parsed.debts);
+                            renderDebts();
+                        }
+                    } catch (e) {}
+                    try {
                         const lim = Number(parsed && parsed.limit);
                         if (lim > 0 && !loadMonthlyLimit()) {
                             localStorage.setItem(LIMIT_KEY, String(lim));
@@ -2486,6 +2534,7 @@ document.addEventListener('click',function(event){
                     app: 'masroofy',
                     exportedAt: new Date().toISOString(),
                     limit: loadMonthlyLimit(),
+                    debts: loadDebts(),
                     expenses: expenses
                 };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2672,6 +2721,141 @@ document.addEventListener('click',function(event){
         }
 
         /* =========================================================================
+         * الديون
+         * ========================================================================= */
+        const DEBTS_KEY = 'masroofy_debts_v1';
+        let debtsOpen = false;
+        let payingDebtId = null;
+
+        function loadDebts() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(DEBTS_KEY) || '[]');
+                return Array.isArray(raw) ? raw : [];
+            } catch (e) { return []; }
+        }
+        function saveDebts(list) {
+            try { localStorage.setItem(DEBTS_KEY, JSON.stringify(list)); }
+            catch (e) { showToast('تعذر حفظ الديون', 'error'); }
+        }
+        function toggleDebts() {
+            debtsOpen = !debtsOpen;
+            renderDebts();
+        }
+        function renderDebts() {
+            const list = loadDebts();
+            const total = list.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+            const label = document.getElementById('debtsTotalLabel');
+            if (label) label.textContent = 'المطلوب: ' + formatNumber(total);
+            const panel = document.getElementById('debtsPanel');
+            const arrow = document.getElementById('debtsArrow');
+            if (panel) panel.style.display = debtsOpen ? 'block' : 'none';
+            if (arrow) arrow.style.transform = debtsOpen ? 'rotate(180deg)' : '';
+            const box = document.getElementById('debtsList');
+            if (!box) return;
+            if (!list.length) {
+                box.innerHTML = '<div style="padding:10px;text-align:center;font-size:13px;font-weight:700;color:#9ca3af;">ماكو ديون ✅</div>';
+                return;
+            }
+            const sorted = list.slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            box.innerHTML = sorted.map((d, i) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px;${i ? 'border-top:1px solid var(--border,#21302d);' : ''}">
+                    <div style="min-width:0;">
+                        <div style="font-size:13px;font-weight:800;color:#f3f4f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(d.note || 'دين')}</div>
+                        <div style="font-size:10px;font-weight:700;color:#6b7280;">${escapeHtml(formatNumericDateYMD(new Date(d.timestamp)))}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="font-size:14px;font-weight:800;color:var(--debt);white-space:nowrap;">${formatNumber(d.amount)}</span>
+                        <button type="button" onclick="openDebtPay('${d.id}')" style="padding:7px 12px;border-radius:12px;background:color-mix(in srgb, var(--debt) 15%, transparent);color:var(--debt);border:1px solid color-mix(in srgb, var(--debt) 45%, transparent);font-weight:800;font-size:12px;">تسديد</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function openDebtAdd() {
+            const modal = document.getElementById('debtAddModal');
+            const amt = document.getElementById('debtAmountInput');
+            const note = document.getElementById('debtNoteInput');
+            if (amt) amt.value = '';
+            if (note) note.value = '';
+            if (modal) modal.style.display = 'flex';
+            if (amt) { try { amt.focus({ preventScroll: true }); } catch (e) { amt.focus(); } }
+        }
+        function closeDebtAdd() {
+            const modal = document.getElementById('debtAddModal');
+            if (modal) modal.style.display = 'none';
+        }
+        function saveDebt() {
+            const amt = parseAmountValue(String(document.getElementById('debtAmountInput').value || ''));
+            const note = String(document.getElementById('debtNoteInput').value || '').trim();
+            if (Number.isNaN(amt) || amt <= 0) {
+                showToast('اكتب مبلغ صحيح', 'error');
+                return;
+            }
+            const list = loadDebts();
+            list.push({
+                id: 'debt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                amount: Math.round(amt),
+                note: note,
+                timestamp: Date.now()
+            });
+            saveDebts(list);
+            closeDebtAdd();
+            debtsOpen = true;
+            renderDebts();
+            showToast('تم تسجيل الدين');
+        }
+
+        function openDebtPay(id) {
+            const d = loadDebts().find(x => x.id === id);
+            if (!d) return;
+            payingDebtId = id;
+            document.getElementById('debtPayInfo').textContent = (d.note || 'دين') + ' — المتبقي ' + formatNumber(d.amount);
+            const input = document.getElementById('debtPayInput');
+            input.value = formatNumber(d.amount);
+            document.getElementById('debtPayModal').style.display = 'flex';
+            try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+            try { input.select(); } catch (e) {}
+        }
+        function closeDebtPay() {
+            payingDebtId = null;
+            document.getElementById('debtPayModal').style.display = 'none';
+        }
+        function confirmDebtPay() {
+            const list = loadDebts();
+            const idx = list.findIndex(x => x.id === payingDebtId);
+            if (idx === -1) { closeDebtPay(); return; }
+            const d = list[idx];
+            const pay = parseAmountValue(String(document.getElementById('debtPayInput').value || ''));
+            if (Number.isNaN(pay) || pay <= 0) {
+                showToast('اكتب مبلغ صحيح', 'error');
+                return;
+            }
+            if (pay > d.amount) {
+                showToast('المبلغ أكبر من الدين المتبقي', 'error');
+                return;
+            }
+            const paid = Math.round(pay);
+            const title = 'سداد: ' + (d.note || 'دين');
+            expenses.unshift({
+                id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                amount: paid,
+                categoryId: 'custom',
+                categoryName: title,
+                customTitle: title,
+                note: '',
+                timestamp: Date.now()
+            });
+            saveExpensesToStorage();
+            if (paid >= d.amount) list.splice(idx, 1);
+            else list[idx] = { ...d, amount: d.amount - paid };
+            saveDebts(list);
+            closeDebtPay();
+            renderDebts();
+            updateTodayTotalBanner();
+            renderReport();
+            showToast('تم تسديد ' + formatNumber(paid) + ' د.ع وانضافت لمصاريف اليوم');
+        }
+
+        /* =========================================================================
          * الثيمات
          * ========================================================================= */
         const THEME_KEY = 'masroofy_theme_v1';
@@ -2716,6 +2900,7 @@ document.addEventListener('click',function(event){
             if (getLockId()) showLockOverlay(true);
             updateLockButton();
             renderThemeSwatches();
+            renderDebts();
             // ضمان إخفاء نافذة التثبيت والنوافذ المنبثقة عند الدخول على التطبيق
             const installModal = document.getElementById('installGuideModal');
             const deleteModal = document.getElementById('deleteConfirmModal');
