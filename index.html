@@ -489,8 +489,20 @@ document.addEventListener('click',function(event){
             <div id="monthCompareLine" class="hidden mb-3 px-4 py-2.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-bold text-center"></div>
 
             <!-- إضافة ليوم سابق -->
-            <div id="pastDaySection" class="mb-4">
-                <button type="button" onclick="togglePastDay()" style="width:100%;padding:11px;border-radius:16px;background:transparent;border:1px dashed color-mix(in srgb, var(--accent,#10b981) 50%, transparent);color:var(--accent2,#34d399);font-weight:800;font-size:13px;">📅 إضافة ليوم سابق</button>
+            <!-- خيارات -->
+            <div id="optionsSection" style="display:none;margin-bottom:14px;">
+                <button type="button" onclick="toggleOptionsMenu()" style="width:100%;padding:12px;border-radius:16px;background:var(--pill,#101816);border:1px solid var(--border,#21302d);color:var(--accent2,#34d399);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;">
+                    <span>⚙️ خيارات</span><span id="optionsArrow" style="font-size:14px;">⌄</span>
+                </button>
+                <div id="optionsMenu" style="display:none;margin-top:8px;border-radius:16px;background:var(--pill,#101816);border:1px solid var(--border,#21302d);overflow:hidden;">
+                    <button type="button" onclick="optionPastDay()" style="width:100%;padding:12px 16px;text-align:right;font-weight:700;font-size:13px;color:inherit;background:transparent;border:0;">📅 إضافة ليوم سابق</button>
+                    <button type="button" onclick="optionSearch()" style="width:100%;padding:12px 16px;text-align:right;font-weight:700;font-size:13px;color:inherit;background:transparent;border:0;border-top:1px solid var(--border,#21302d);">🔍 بحث</button>
+                    <button type="button" id="prevMonthItem" onclick="optionPrevMonth()" style="display:none;width:100%;padding:12px 16px;text-align:right;font-weight:700;font-size:13px;line-height:1.7;color:inherit;background:transparent;border:0;border-top:1px solid var(--border,#21302d);"></button>
+                </div>
+            </div>
+
+            <div id="pastDaySection">
+                
                 <div id="pastDayPanel" style="display:none;margin-top:10px;padding:14px;border-radius:18px;background:var(--pill,#101816);border:1px solid var(--border,#21302d);">
                     <div style="font-size:12px;font-weight:700;color:#9ca3af;text-align:center;margin-bottom:10px;">اكتب التاريخ (يوم / شهر / سنة)</div>
                     <div dir="ltr" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px;">
@@ -508,8 +520,8 @@ document.addEventListener('click',function(event){
             </div>
 
             <!-- بحث بالملاحظة -->
-            <div class="mb-4">
-                <input type="text" id="searchInput" autocomplete="off" placeholder="🔍 ابحث (مثلاً: صمون)" oninput="runExpenseSearch()" style="width:100%;padding:12px 16px;border-radius:16px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:14px;font-weight:700;outline:none;">
+            <div>
+                <input type="text" id="searchInput" autocomplete="off" placeholder="🔍 ابحث (مثلاً: صمون)" oninput="runExpenseSearch()" style="display:none;margin-bottom:12px;width:100%;padding:12px 16px;border-radius:16px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:14px;font-weight:700;outline:none;">
                 <div id="searchResults" style="display:none;margin-top:10px;"></div>
             </div>
             <div id="dailyBreakdownWrap" class="mb-5 hidden">
@@ -1322,6 +1334,41 @@ document.addEventListener('click',function(event){
                 if (n) n.focus();
             }
         }
+        function toggleOptionsMenu() {
+            const m = document.getElementById('optionsMenu');
+            const a = document.getElementById('optionsArrow');
+            const open = m.style.display === 'block';
+            m.style.display = open ? 'none' : 'block';
+            if (a) a.textContent = open ? '⌄' : '⌃';
+        }
+        function closeOptionsMenu() {
+            const m = document.getElementById('optionsMenu');
+            const a = document.getElementById('optionsArrow');
+            if (m) m.style.display = 'none';
+            if (a) a.textContent = '⌄';
+        }
+        function optionPastDay() {
+            closeOptionsMenu();
+            togglePastDay();
+        }
+        function optionPrevMonth() {
+            closeOptionsMenu();
+            showPrevMonth();
+        }
+        function optionSearch() {
+            closeOptionsMenu();
+            const input = document.getElementById('searchInput');
+            if (!input) return;
+            if (input.style.display === 'none') {
+                input.style.display = 'block';
+                try { input.focus(); } catch (e) {}
+            } else {
+                input.value = '';
+                input.style.display = 'none';
+                runExpenseSearch();
+            }
+        }
+
         function togglePastDay() {
             const panel = document.getElementById('pastDayPanel');
             if (!panel) return;
@@ -1514,13 +1561,19 @@ document.addEventListener('click',function(event){
             if (currentFilter === 'monthly' && viewPrevMonth) {
                 el.innerHTML = `<div style="line-height:1.8;">📅 الشهر الماضي</div><button type="button" onclick="showCurMonth()" style="${btn}text-decoration:underline;">رجوع للشهر الحالي</button>`;
                 el.classList.remove('hidden');
-            } else if (c) {
-                const rel = c.diff < 0 ? `<span style="color:#34d399;">🟢 أقل بـ ${formatNumber(-c.diff)} د.ع</span>`
-                    : (c.diff > 0 ? `<span style="color:#f87171;">🔴 أعلى بـ ${formatNumber(c.diff)} د.ع</span>` : '<span>نفس المبلغ</span>');
-                el.innerHTML = `<button type="button" onclick="showPrevMonth()" style="${btn}"><div>الشهر الماضي: ${formatNumber(c.prev)} د.ع</div><div>${rel}</div></button>`;
-                el.classList.remove('hidden');
             } else {
                 el.classList.add('hidden');
+            }
+            const item = document.getElementById('prevMonthItem');
+            if (item) {
+                if (c && !viewPrevMonth) {
+                    const rel = c.diff < 0 ? `<span style="color:#34d399;">🟢 أقل بـ ${formatNumber(-c.diff)} د.ع</span>`
+                        : (c.diff > 0 ? `<span style="color:#f87171;">🔴 أعلى بـ ${formatNumber(c.diff)} د.ع</span>` : '<span>نفس المبلغ</span>');
+                    item.innerHTML = `<div>📊 الشهر الماضي: ${formatNumber(c.prev)} د.ع</div><div style="padding-right:22px;font-size:12px;">${rel}</div>`;
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
             }
         }
 
@@ -1846,6 +1899,12 @@ document.addEventListener('click',function(event){
             }
             const pastSec = document.getElementById('pastDaySection');
             if (pastSec) pastSec.style.display = filterType === 'monthly' ? 'block' : 'none';
+            const optSec = document.getElementById('optionsSection');
+            if (optSec) optSec.style.display = filterType === 'monthly' ? 'block' : 'none';
+            if (filterType !== 'monthly') {
+                closeOptionsMenu();
+                if (searchBox) searchBox.style.display = 'none';
+            }
             if (filterType !== 'monthly') {
                 const pastPanel = document.getElementById('pastDayPanel');
                 if (pastPanel) pastPanel.style.display = 'none';
