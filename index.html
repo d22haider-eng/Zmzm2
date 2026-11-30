@@ -826,6 +826,48 @@ document.addEventListener('click',function(event){
         let isReportOpen = false;
         let expandedGroups = new Set();
         let expandedDays = new Set();
+        let mergeDay = null;
+        let mergeSel = new Set();
+        let mergedOpen = new Set();
+        function startMerge(key) { mergeDay = key; mergeSel = new Set(); renderReport(); }
+        function cancelMerge() { mergeDay = null; mergeSel = new Set(); renderReport(); }
+        function toggleMergeSel(id) {
+            if (mergeSel.has(id)) mergeSel.delete(id); else mergeSel.add(id);
+            const n = document.getElementById('mergeCount');
+            if (n) n.textContent = mergeSel.size;
+            const cb = document.querySelector('[data-mid="' + id + '"]');
+            if (cb) cb.style.background = mergeSel.has(id) ? 'var(--accent, #10b981)' : 'transparent';
+        }
+        function toggleGroup(id) {
+            if (mergedOpen.has(id)) mergedOpen.delete(id); else mergedOpen.add(id);
+            renderReport();
+        }
+        function confirmMerge() {
+            const nameEl = document.getElementById('mergeNameInput');
+            const name = nameEl ? nameEl.value.trim() : '';
+            const chosen = expenses.filter(e => mergeSel.has(e.id) && !e.items && formatNumericDateYMD(e.timestamp) === mergeDay);
+            if (chosen.length < 2) { showToast('اختار مصروفين على الأقل', 'error'); return; }
+            if (!name) { showToast('اكتب اسم للدمج', 'error'); if (nameEl) nameEl.focus(); return; }
+            const total = chosen.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+            const ts = Math.max.apply(null, chosen.map(e => e.timestamp || 0));
+            const ids = new Set(chosen.map(e => e.id));
+            const group = { id: 'grp_' + Date.now(), amount: total, categoryId: 'custom', categoryName: name, customTitle: name, note: '', timestamp: ts, items: chosen };
+            expenses = expenses.filter(e => !ids.has(e.id));
+            expenses.push(group);
+            saveExpensesToStorage();
+            mergeDay = null; mergeSel = new Set();
+            updateTodayTotalBanner();
+            renderReport();
+        }
+        function unmergeGroup(id) {
+            const g = expenses.find(e => e.id === id);
+            if (!g || !Array.isArray(g.items)) return;
+            expenses = expenses.filter(e => e.id !== id).concat(g.items);
+            mergedOpen.delete(id);
+            saveExpensesToStorage();
+            updateTodayTotalBanner();
+            renderReport();
+        }
         let cachedPngIconUrl = null;
         let toastTimer = null;
 
@@ -1325,7 +1367,7 @@ document.addEventListener('click',function(event){
                 return;
             }
             const matches = expenses.filter(item => {
-                const hay = [item.customTitle, item.note, item.categoryName].map(v => String(v || '').toLowerCase()).join(' ');
+                const hay = [item.customTitle, item.note, item.categoryName].concat((item.items || []).reduce((a, x) => a.concat([x.customTitle, x.note, x.categoryName]), [])).map(v => String(v || '').toLowerCase()).join(' ');
                 return hay.includes(q);
             }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             box.style.display = 'block';
@@ -1654,7 +1696,7 @@ document.addEventListener('click',function(event){
          * ========================================================================= */
         function startEditExpense(expenseId) {
             const target = expenses.find(e => e.id === expenseId);
-            if (!target) return;
+            if (!target || target.items) return;
 
             hideValidationAlert();
             clearAddToDay();
@@ -1865,16 +1907,45 @@ document.addEventListener('click',function(event){
                         const catObj = getCategoryById(item.categoryId) || getCategoryByName(title);
                         const color = catObj ? catObj.color : '#10b981';
                         const subNote = item.note ? `<span class="text-xs text-emerald-300/90 font-medium"> — ${escapeHtml(item.note)}</span>` : '';
+                        const inMerge = mergeDay === day.key;
+                        if (Array.isArray(item.items)) {
+                            const open = mergedOpen.has(item.id);
+                            bodyHtml += `<div class="px-3.5 py-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <button type="button" onclick="toggleGroup('${item.id}')" class="flex items-center gap-2 min-w-0 text-right" style="flex:1;">
+                                        <span style="font-size:14px;">📦</span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold text-gray-200 truncate">${escapeHtml(title)} <span class="text-[10px] font-normal text-gray-500">(${item.items.length}) ${open ? '▴' : '▾'}</span></div>
+                                            <div class="text-xs font-black text-emerald-400">${formatNumber(item.amount)} <span class="text-[10px] font-normal text-gray-400">د.ع</span></div>
+                                        </div>
+                                    </button>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button type="button" onclick="unmergeGroup('${item.id}')" class="px-2.5 py-1 rounded-lg bg-inputBg text-amber-300 text-[11px] font-bold border border-cardBorder">فك الدمج</button>
+                                        <button type="button" onclick="openDeleteModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-300 text-[11px] font-bold border border-rose-500/30">حذف</button>
+                                    </div>
+                                </div>`;
+                            if (open) {
+                                item.items.forEach(sub => {
+                                    const st = sub.categoryName || sub.customTitle || 'أخرى';
+                                    const sn = sub.note ? ' — ' + sub.note : '';
+                                    bodyHtml += `<div class="flex items-center justify-between gap-2 mt-2 pr-6 text-[11px] text-gray-400"><span class="truncate">${escapeHtml(st + sn)}</span><span class="font-bold text-gray-300 shrink-0">${formatNumber(sub.amount)}</span></div>`;
+                                });
+                            }
+                            bodyHtml += `</div>`;
+                            return;
+                        }
+                        const mergeBox = inMerge ? `<button type="button" data-mid="${item.id}" onclick="toggleMergeSel('${item.id}')" style="width:22px;height:22px;border-radius:6px;border:2px solid var(--accent, #10b981);background:${mergeSel.has(item.id) ? 'var(--accent, #10b981)' : 'transparent'};flex-shrink:0;margin-left:8px;"></button>` : '';
                         bodyHtml += `
                             <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2.5 min-w-0">
+                                ${mergeBox}
+                                <div class="flex items-center gap-2.5 min-w-0" style="flex:1;">
                                     <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color};"></span>
                                     <div class="min-w-0">
                                         <div class="text-xs font-bold text-gray-200 truncate">${escapeHtml(title)}${subNote}</div>
                                         <div class="text-xs font-black text-emerald-400">${formatNumber(item.amount)} <span class="text-[10px] font-normal text-gray-400">د.ع</span> <span class="text-[10px] font-normal text-gray-500">• ${escapeHtml(formatExpenseTime(item.timestamp))}</span></div>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
+                                <div class="flex items-center gap-1.5 shrink-0" ${inMerge ? 'style="display:none;"' : ''}>
                                     <button type="button" onclick="startEditExpense('${item.id}')" title="تعديل" class="px-2.5 py-1 rounded-lg bg-inputBg hover:bg-[#23332f] text-amber-300 text-[11px] font-bold border border-cardBorder transition">
                                         تعديل
                                     </button>
@@ -1885,6 +1956,18 @@ document.addEventListener('click',function(event){
                             </div>
                         `;
                     });
+                    if (mergeDay === day.key) {
+                        bodyHtml += `<div class="p-3" style="border-top:1px solid var(--border, #1f2a27);">
+                            <div class="text-[11px] text-gray-400 mb-2">اختار المصاريف (<span id="mergeCount">${mergeSel.size}</span>) واكتب اسم الدمج</div>
+                            <input id="mergeNameInput" type="text" placeholder="مثال: أدوات يدوية" class="w-full rounded-xl px-3 py-2.5 text-sm font-bold mb-2" style="background:var(--input, #0d1413);border:1px solid var(--border, #1f2a27);color:inherit;outline:none;">
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="confirmMerge()" class="py-2.5 rounded-2xl text-xs font-extrabold" style="background:var(--accent, #10b981);color:var(--onaccent, #07110e);">دمج</button>
+                                <button type="button" onclick="cancelMerge()" class="py-2.5 rounded-2xl text-xs font-extrabold border border-cardBorder text-gray-300">إلغاء</button>
+                            </div>
+                        </div>`;
+                    } else if (day.items.filter(i => !i.items).length >= 2) {
+                        bodyHtml += `<div class="px-3 pt-3"><button type="button" onclick="startMerge('${day.key}')" class="w-full py-2 rounded-2xl bg-inputBg border border-cardBorder text-amber-300 text-xs font-extrabold">🔗 دمج</button></div>`;
+                    }
                     bodyHtml += `
                         <div class="p-3 grid grid-cols-2 gap-2">
                             <button type="button" onclick="startAddToDay('${day.key}')" class="py-2.5 px-4 rounded-2xl bg-inputBg hover:bg-[#23332f] border border-cardBorder text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-2 transition">
