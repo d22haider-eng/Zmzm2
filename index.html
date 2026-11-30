@@ -1361,6 +1361,12 @@ document.addEventListener('click',function(event){
                 .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
         }
 
+        function getDaysLeftInMonth() {
+            const now = new Date();
+            const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            return String(last - now.getDate());
+        }
+
         function updateLimitLine() {
             const el = document.getElementById('limitLine');
             if (!el) return;
@@ -1376,10 +1382,10 @@ document.addEventListener('click',function(event){
             if (remaining >= 0 && remaining <= limit * 0.2) {
                 el.className = 'w-full mb-3.5 px-4 py-2 rounded-2xl text-xs font-bold text-center transition';
                 el.style.cssText = 'background:rgba(249,115,22,0.14);border:1px solid rgba(249,115,22,0.55);color:#fdba74;';
-                el.textContent = `⚠️ المتبقي من الشهر: ${formatNumber(remaining)} د.ع`;
+                el.textContent = `⚠️ المتبقي: ${formatNumber(remaining)} د.ع  ${getDaysLeftInMonth()}`;
             } else if (remaining >= 0) {
                 el.className = 'w-full mb-3.5 px-4 py-2 rounded-2xl text-xs font-bold text-center transition bg-amber-500/10 border border-amber-500/30 text-amber-300';
-                el.textContent = `المتبقي من الشهر: ${formatNumber(remaining)} د.ع`;
+                el.textContent = `المتبقي: ${formatNumber(remaining)} د.ع  ${getDaysLeftInMonth()}`;
             } else {
                 el.className = 'w-full mb-3.5 px-4 py-2 rounded-2xl text-xs font-bold text-center transition bg-rose-500/10 border border-rose-500/30 text-rose-300';
                 el.textContent = `تجاوزت الحد الشهري بـ ${formatNumber(-remaining)} د.ع`;
