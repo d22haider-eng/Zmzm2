@@ -763,6 +763,19 @@ document.addEventListener('click',function(event){
         </div>
     </div>
 
+    <!-- حذف دين -->
+    <div id="debtDeleteModal" style="display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:16px;">
+        <div style="background:var(--card,#141e1c);border:1px solid color-mix(in srgb, var(--debt) 50%, transparent);border-radius:26px;max-width:340px;width:100%;padding:20px;text-align:center;">
+            <div style="font-size:16px;font-weight:800;color:var(--debt);margin-bottom:8px;">حذف الدين</div>
+            <div id="debtDeleteInfo" style="font-size:13px;font-weight:700;color:#e5e7eb;line-height:1.8;margin-bottom:6px;"></div>
+            <div style="font-size:11px;font-weight:700;color:#9ca3af;margin-bottom:14px;">الحذف ما ينزل بالمصاريف، يختفي الدين فقط</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" onclick="confirmDebtDelete()" style="padding:12px;border-radius:16px;background:var(--debt);color:#1a0a0a;font-weight:800;font-size:14px;border:0;">حذف</button>
+                <button type="button" onclick="closeDebtDelete()" style="padding:12px;border-radius:16px;background:var(--input,#1a2724);color:#e5e7eb;font-weight:700;font-size:14px;border:1px solid var(--border,#21302d);">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
     <!-- شاشة القفل -->
     <div id="lockOverlay" style="display:none;position:fixed;inset:0;z-index:200;background:var(--bg,#0b1110);align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center;">
         <div style="font-size:56px;">🔒</div>
@@ -2851,9 +2864,30 @@ document.addEventListener('click',function(event){
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
                         <span style="font-size:14px;font-weight:800;color:var(--debt);white-space:nowrap;">${formatNumber(d.amount)}</span>
+                        <button type="button" onclick="openDebtDelete('${d.id}')" style="padding:7px 10px;border-radius:12px;background:transparent;color:#9ca3af;border:1px solid var(--border,#21302d);font-weight:800;font-size:12px;">حذف</button>
                         <button type="button" onclick="openDebtPay('${d.id}')" style="padding:7px 12px;border-radius:12px;background:color-mix(in srgb, var(--debt) 15%, transparent);color:var(--debt);border:1px solid color-mix(in srgb, var(--debt) 45%, transparent);font-weight:800;font-size:12px;">تسديد</button>
                     </div>
                 </div>`).join('');
+        }
+
+        let deletingDebtId = null;
+        function openDebtDelete(id) {
+            const d = loadDebts().find(x => x.id === id);
+            if (!d) return;
+            deletingDebtId = id;
+            document.getElementById('debtDeleteInfo').textContent = (d.note || 'دين') + ' — ' + formatNumber(d.amount) + ' د.ع';
+            document.getElementById('debtDeleteModal').style.display = 'flex';
+        }
+        function closeDebtDelete() {
+            deletingDebtId = null;
+            document.getElementById('debtDeleteModal').style.display = 'none';
+        }
+        function confirmDebtDelete() {
+            const list = loadDebts().filter(x => x.id !== deletingDebtId);
+            saveDebts(list);
+            closeDebtDelete();
+            renderDebts();
+            showToast('تم حذف الدين');
         }
 
         function openDebtPayAll() {
