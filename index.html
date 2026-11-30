@@ -394,25 +394,10 @@ document.addEventListener('click',function(event){
                     <span id="selectedCategoryHint" class="hidden text-xs text-emerald-400 font-semibold"></span>
                 </div>
 
-                <div id="categoriesGrid" class="grid grid-cols-2 gap-2.5"><button type="button" data-category-id="sweets" class="category-btn w-full py-3.5 px-3.5 rounded-2xl bg-pillBg hover:bg-pillHover border border-cardBorder">
+                <div id="categoriesGrid" class="grid grid-cols-2 gap-2.5"><button type="button" data-category-id="sweets" class="category-btn w-full py-3.5 px-3.5 rounded-2xl bg-pillBg hover:bg-pillHover border border-cardBorder span-two-cols">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0 opacity-0 pointer-events-none" aria-hidden="true"></span>
                         <span class="cat-label text-sm font-bold text-gray-100 truncate">حلويات</span>
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: #ec4899; box-shadow: 0 0 8px #ec489966;"></span>
-                    </button><button type="button" data-category-id="generator" class="category-btn w-full py-3.5 px-3.5 rounded-2xl bg-pillBg hover:bg-pillHover border border-cardBorder">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0 opacity-0 pointer-events-none" aria-hidden="true"></span>
-                        <span class="cat-label text-sm font-bold text-gray-100 truncate">مولدة كهرباء</span>
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: #ef4444; box-shadow: 0 0 8px #ef444466;"></span>
-                    </button><button type="button" data-category-id="internet" class="category-btn w-full py-3.5 px-3.5 rounded-2xl bg-pillBg hover:bg-pillHover border border-cardBorder">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0 opacity-0 pointer-events-none" aria-hidden="true"></span>
-                        <span class="cat-label text-sm font-bold text-gray-100 truncate">إنترنت</span>
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: #6366f1; box-shadow: 0 0 8px #6366f166;"></span>
-                    </button><button type="button" data-category-id="lines" class="category-btn w-full py-3.5 px-3.5 rounded-2xl bg-pillBg hover:bg-pillHover border border-cardBorder">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0 opacity-0 pointer-events-none" aria-hidden="true"></span>
-                        <span class="cat-label text-sm font-bold text-gray-100 truncate">خطوط</span>
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: #14b8a6; box-shadow: 0 0 8px #14b8a666;"></span>
-                    </button><button type="button" data-category-id="food" class="category-btn w-full py-3.5 px-3.5 rounded-2xl bg-pillBg hover:bg-pillHover border border-cardBorder span-two-cols">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: #f97316; box-shadow: 0 0 8px #f9731666;"></span>
-                        <span class="cat-label text-sm font-bold text-gray-100 truncate">أكل ومطاعم</span>
                     </button></div>
             </div>
 
@@ -820,11 +805,7 @@ document.addEventListener('click',function(event){
          * 11) أكل ومطاعم (الصف الأخير بعرض خانتين كاملتين وتوسيط النص)
          * ========================================================================= */
         const CATEGORIES = [
-            { id: 'sweets',    name: 'حلويات',       color: '#ec4899', spanTwo: false },
-            { id: 'generator', name: 'مولدة كهرباء', color: '#ef4444', spanTwo: false },
-            { id: 'internet',  name: 'إنترنت',       color: '#6366f1', spanTwo: false },
-            { id: 'lines',     name: 'خطوط',         color: '#14b8a6', spanTwo: false },
-            { id: 'food',      name: 'أكل ومطاعم',   color: '#f97316', spanTwo: true  }
+            { id: 'sweets',    name: 'حلويات',       color: '#ec4899', spanTwo: true  }
         ];
 
         const STORAGE_KEY = 'masroofy_expenses_v1';
