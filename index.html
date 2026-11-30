@@ -488,6 +488,25 @@ document.addEventListener('click',function(event){
 
             <div id="monthCompareLine" class="hidden mb-3 px-4 py-2.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-bold text-center"></div>
 
+            <!-- إضافة ليوم سابق -->
+            <div id="pastDaySection" class="mb-4">
+                <button type="button" onclick="togglePastDay()" style="width:100%;padding:11px;border-radius:16px;background:transparent;border:1px dashed color-mix(in srgb, var(--accent,#10b981) 50%, transparent);color:var(--accent2,#34d399);font-weight:800;font-size:13px;">📅 إضافة ليوم سابق</button>
+                <div id="pastDayPanel" style="display:none;margin-top:10px;padding:14px;border-radius:18px;background:var(--pill,#101816);border:1px solid var(--border,#21302d);">
+                    <div style="font-size:12px;font-weight:700;color:#9ca3af;text-align:center;margin-bottom:10px;">اكتب التاريخ (يوم / شهر / سنة)</div>
+                    <div dir="ltr" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px;">
+                        <input type="text" id="pastDayD" inputmode="numeric" maxlength="2" placeholder="29" oninput="pastDayAdvance(this,'pastDayM',2)" style="width:62px;padding:10px 4px;border-radius:12px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:16px;font-weight:800;outline:none;text-align:center;">
+                        <span style="color:#6b7280;font-weight:800;">/</span>
+                        <input type="text" id="pastDayM" inputmode="numeric" maxlength="2" placeholder="11" oninput="pastDayAdvance(this,'pastDayY',2)" style="width:62px;padding:10px 4px;border-radius:12px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:16px;font-weight:800;outline:none;text-align:center;">
+                        <span style="color:#6b7280;font-weight:800;">/</span>
+                        <input type="text" id="pastDayY" inputmode="numeric" maxlength="4" placeholder="2026" style="width:84px;padding:10px 4px;border-radius:12px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:16px;font-weight:800;outline:none;text-align:center;">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <button type="button" onclick="confirmPastDay()" style="padding:11px;border-radius:14px;background:var(--accent,#10b981);color:var(--onaccent,#07110e);font-weight:800;font-size:13px;border:0;">متابعة</button>
+                        <button type="button" onclick="togglePastDay()" style="padding:11px;border-radius:14px;background:var(--input,#1a2724);color:#e5e7eb;font-weight:700;font-size:13px;border:1px solid var(--border,#21302d);">إلغاء</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- بحث بالملاحظة -->
             <div class="mb-4">
                 <input type="text" id="searchInput" autocomplete="off" placeholder="🔍 ابحث (مثلاً: صمون)" oninput="runExpenseSearch()" style="width:100%;padding:12px 16px;border-radius:16px;background:var(--input,#1a2724);border:1px solid var(--border,#21302d);color:#fff;font-size:14px;font-weight:700;outline:none;">
@@ -1230,6 +1249,51 @@ document.addEventListener('click',function(event){
             } catch (e) {
                 return 0;
             }
+        }
+
+        function pastDayAdvance(el, nextId, len) {
+            el.value = el.value.replace(/[^0-9]/g, '');
+            if (el.value.length >= len) {
+                const n = document.getElementById(nextId);
+                if (n) n.focus();
+            }
+        }
+        function togglePastDay() {
+            const panel = document.getElementById('pastDayPanel');
+            if (!panel) return;
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                return;
+            }
+            const y = new Date();
+            y.setDate(y.getDate() - 1);
+            document.getElementById('pastDayD').value = String(y.getDate()).padStart(2, '0');
+            document.getElementById('pastDayM').value = String(y.getMonth() + 1).padStart(2, '0');
+            document.getElementById('pastDayY').value = String(y.getFullYear());
+            panel.style.display = 'block';
+            const d = document.getElementById('pastDayD');
+            try { d.focus({ preventScroll: true }); d.select(); } catch (e) {}
+        }
+        function confirmPastDay() {
+            const d = parseInt(document.getElementById('pastDayD').value, 10);
+            const m = parseInt(document.getElementById('pastDayM').value, 10);
+            const y = parseInt(document.getElementById('pastDayY').value, 10);
+            const dt = new Date(y, (m || 0) - 1, d || 0);
+            const valid = y >= 2000 && m >= 1 && m <= 12 && d >= 1 &&
+                dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+            if (!valid) {
+                showToast('التاريخ غير صحيح', 'error');
+                return;
+            }
+            const today = new Date();
+            today.setHours(23, 59, 59, 999);
+            if (dt.getTime() > today.getTime()) {
+                showToast('ما تكدر تختار تاريخ مستقبلي', 'error');
+                return;
+            }
+            const key = y + '/' + String(m).padStart(2, '0') + '/' + String(d).padStart(2, '0');
+            document.getElementById('pastDayPanel').style.display = 'none';
+            startAddToDay(key);
         }
 
         function runExpenseSearch() {
