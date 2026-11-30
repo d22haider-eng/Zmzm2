@@ -833,6 +833,9 @@ document.addEventListener('click',function(event){
         function cancelMerge() { mergeDay = null; mergeSel = new Set(); renderReport(); }
         function toggleMergeSel(id) {
             if (mergeSel.has(id)) mergeSel.delete(id); else mergeSel.add(id);
+            const picked = expenses.find(e => e.id === id);
+            const nm = document.getElementById('mergeNameInput');
+            if (picked && picked.items && mergeSel.has(id) && nm && !nm.value.trim()) nm.value = picked.categoryName || picked.customTitle || '';
             const n = document.getElementById('mergeCount');
             if (n) n.textContent = mergeSel.size;
             const cb = document.querySelector('[data-mid="' + id + '"]');
@@ -845,13 +848,14 @@ document.addEventListener('click',function(event){
         function confirmMerge() {
             const nameEl = document.getElementById('mergeNameInput');
             const name = nameEl ? nameEl.value.trim() : '';
-            const chosen = expenses.filter(e => mergeSel.has(e.id) && !e.items && formatNumericDateYMD(e.timestamp) === mergeDay);
+            const chosen = expenses.filter(e => mergeSel.has(e.id) && formatNumericDateYMD(e.timestamp) === mergeDay);
             if (chosen.length < 2) { showToast('اختار مصروفين على الأقل', 'error'); return; }
             if (!name) { showToast('اكتب اسم للدمج', 'error'); if (nameEl) nameEl.focus(); return; }
+            const flat = chosen.reduce((a, e) => a.concat(Array.isArray(e.items) ? e.items : [e]), []);
             const total = chosen.reduce((a, e) => a + (Number(e.amount) || 0), 0);
             const ts = Math.max.apply(null, chosen.map(e => e.timestamp || 0));
             const ids = new Set(chosen.map(e => e.id));
-            const group = { id: 'grp_' + Date.now(), amount: total, categoryId: 'custom', categoryName: name, customTitle: name, note: '', timestamp: ts, items: chosen };
+            const group = { id: 'grp_' + Date.now(), amount: total, categoryId: 'custom', categoryName: name, customTitle: name, note: '', timestamp: ts, items: flat };
             expenses = expenses.filter(e => !ids.has(e.id));
             expenses.push(group);
             saveExpensesToStorage();
@@ -1912,6 +1916,7 @@ document.addEventListener('click',function(event){
                             const open = mergedOpen.has(item.id);
                             bodyHtml += `<div class="px-3.5 py-2.5">
                                 <div class="flex items-center justify-between gap-2">
+                                    ${inMerge ? `<button type="button" data-mid="${item.id}" onclick="toggleMergeSel('${item.id}')" style="width:22px;height:22px;border-radius:6px;border:2px solid var(--accent, #10b981);background:${mergeSel.has(item.id) ? 'var(--accent, #10b981)' : 'transparent'};flex-shrink:0;margin-left:8px;"></button>` : ''}
                                     <button type="button" onclick="toggleGroup('${item.id}')" class="flex items-center gap-2 min-w-0 text-right" style="flex:1;">
                                         <span style="font-size:14px;">📦</span>
                                         <div class="min-w-0">
@@ -1919,7 +1924,7 @@ document.addEventListener('click',function(event){
                                             <div class="text-xs font-black text-emerald-400">${formatNumber(item.amount)} <span class="text-[10px] font-normal text-gray-400">د.ع</span></div>
                                         </div>
                                     </button>
-                                    <div class="flex items-center gap-1.5 shrink-0">
+                                    <div class="flex items-center gap-1.5 shrink-0" ${inMerge ? 'style="display:none;"' : ''}>
                                         <button type="button" onclick="unmergeGroup('${item.id}')" class="px-2.5 py-1 rounded-lg bg-inputBg text-amber-300 text-[11px] font-bold border border-cardBorder">فك الدمج</button>
                                         <button type="button" onclick="openDeleteModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-300 text-[11px] font-bold border border-rose-500/30">حذف</button>
                                     </div>
@@ -1965,7 +1970,7 @@ document.addEventListener('click',function(event){
                                 <button type="button" onclick="cancelMerge()" class="py-2.5 rounded-2xl text-xs font-extrabold border border-cardBorder text-gray-300">إلغاء</button>
                             </div>
                         </div>`;
-                    } else if (day.items.filter(i => !i.items).length >= 2) {
+                    } else if (day.items.length >= 2) {
                         bodyHtml += `<div class="px-3 pt-3"><button type="button" onclick="startMerge('${day.key}')" class="w-full py-2 rounded-2xl bg-inputBg border border-cardBorder text-amber-300 text-xs font-extrabold">🔗 دمج</button></div>`;
                     }
                     bodyHtml += `
